@@ -1,0 +1,59 @@
+:root {
+    --color-primary: #0f766e;
+    --color-primary-dark: #115e59;
+    --color-background: #f1f5f4;
+    --color-surface: #ffffff;
+    --color-text: #17211f;
+    --color-muted: #5f6f6b;
+    --color-border: #d9e3e0;
+    --color-success: #15803d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: var(--color-text);
+    background: var(--color-background);
+}
+
+.setup-page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.setup-card {
+    width: min(100%, 640px);
+    padding: 32px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 45px rgb(15 118 110 / 10%);
+}
+
+.setup-card h1 {
+    margin: 0 0 8px;
+    color: var(--color-primary-dark);
+}
+
+.setup-card p {
+    color: var(--color-muted);
+    line-height: 1.6;
+}
+
+.setup-status {
+    margin-top: 24px;
+    padding: 16px;
+    color: var(--color-success);
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
