@@ -940,3 +940,246 @@ if (usersTableBody !== null) {
         }
     });
 }
+
+const openCreateCitizenModalButton = document.getElementById(
+    'open-create-citizen-modal'
+);
+const createCitizenModal = document.getElementById('create-citizen-modal');
+const closeCreateCitizenModalButton = document.getElementById(
+    'close-create-citizen-modal'
+);
+const cancelCreateCitizenButton = document.getElementById(
+    'cancel-create-citizen'
+);
+const createCitizenForm = document.getElementById('create-citizen-form');
+const createCitizenMessage = document.getElementById(
+    'create-citizen-message'
+);
+const citizensTableBody = document.getElementById('citizens-table-body');
+
+function clearCreateCitizenFormState() {
+    const errorElements = createCitizenForm.querySelectorAll('.form-error');
+
+    errorElements.forEach(function (errorElement) {
+        errorElement.textContent = '';
+    });
+
+    createCitizenMessage.textContent = '';
+    createCitizenMessage.classList.remove('is-error', 'is-success');
+    createCitizenMessage.hidden = true;
+}
+
+function showCreateCitizenMessage(message, type) {
+    createCitizenMessage.textContent = message;
+    createCitizenMessage.classList.remove('is-error', 'is-success');
+    createCitizenMessage.classList.add(
+        type === 'success' ? 'is-success' : 'is-error'
+    );
+    createCitizenMessage.hidden = false;
+}
+
+function showCreateCitizenErrors(errors) {
+    const errorElements = createCitizenForm.querySelectorAll('.form-error');
+
+    errorElements.forEach(function (errorElement) {
+        const fieldName = errorElement.dataset.errorFor;
+
+        if (
+            fieldName !== undefined
+            && Object.prototype.hasOwnProperty.call(errors, fieldName)
+        ) {
+            errorElement.textContent = errors[fieldName];
+        }
+    });
+}
+
+function createCitizenTableCell(text, fieldName = null) {
+    const cell = document.createElement('td');
+
+    cell.textContent = text;
+
+    if (fieldName !== null) {
+        cell.dataset.citizenField = fieldName;
+    }
+
+    return cell;
+}
+
+function createCitizenTableRow(citizen) {
+    const row = document.createElement('tr');
+    const numberCell = createCitizenTableCell('');
+
+    row.dataset.citizenId = String(citizen.id);
+    numberCell.dataset.citizenRowNumber = '';
+
+    row.appendChild(numberCell);
+    row.appendChild(
+        createCitizenTableCell(
+            citizen.identity_number ?? '-',
+            'identity_number'
+        )
+    );
+    row.appendChild(createCitizenTableCell(citizen.name, 'name'));
+    row.appendChild(createCitizenTableCell(citizen.gender, 'gender'));
+    row.appendChild(createCitizenTableCell(citizen.phone ?? '-', 'phone'));
+    row.appendChild(createCitizenTableCell(citizen.hamlet ?? '-', 'hamlet'));
+    row.appendChild(createCitizenTableCell(citizen.address, 'address'));
+    row.appendChild(createCitizenTableCell(citizen.created_at));
+
+    return row;
+}
+
+function renumberCitizenRows() {
+    const citizenRows = citizensTableBody.querySelectorAll(
+        'tr[data-citizen-id]'
+    );
+
+    citizenRows.forEach(function (row, index) {
+        const numberCell = row.querySelector('[data-citizen-row-number]');
+
+        if (numberCell !== null) {
+            numberCell.textContent = String(index + 1);
+        }
+    });
+}
+
+function closeCreateCitizenModal() {
+    createCitizenModal.close();
+}
+
+if (
+    openCreateCitizenModalButton !== null
+    && createCitizenModal !== null
+    && closeCreateCitizenModalButton !== null
+    && cancelCreateCitizenButton !== null
+    && createCitizenForm !== null
+    && createCitizenMessage !== null
+    && citizensTableBody !== null
+) {
+    openCreateCitizenModalButton.addEventListener('click', function () {
+        clearCreateCitizenFormState();
+        createCitizenModal.showModal();
+
+        const nameInput = document.getElementById('create-citizen-name');
+
+        if (nameInput !== null) {
+            nameInput.focus();
+        }
+    });
+
+    closeCreateCitizenModalButton.addEventListener('click', function () {
+        closeCreateCitizenModal();
+    });
+
+    cancelCreateCitizenButton.addEventListener('click', function () {
+        closeCreateCitizenModal();
+    });
+
+    createCitizenModal.addEventListener('click', function (event) {
+        if (event.target === createCitizenModal) {
+            closeCreateCitizenModal();
+        }
+    });
+
+    createCitizenModal.addEventListener('close', function () {
+        createCitizenForm.reset();
+        clearCreateCitizenFormState();
+    });
+
+    createCitizenForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (!createCitizenForm.reportValidity()) {
+            return;
+        }
+
+        clearCreateCitizenFormState();
+
+        const submitButton = createCitizenForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton === null) {
+            return;
+        }
+
+        const originalButtonText = submitButton.textContent;
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Menyimpan...';
+        createCitizenForm.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch(createCitizenForm.action, {
+                method: 'POST',
+                body: new FormData(createCitizenForm),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Respons server tidak berupa JSON yang valid.');
+            }
+
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                if (
+                    result.errors !== null
+                    && typeof result.errors === 'object'
+                ) {
+                    showCreateCitizenErrors(result.errors);
+                }
+
+                showCreateCitizenMessage(
+                    result.message || 'Warga gagal ditambahkan.',
+                    'error'
+                );
+                return;
+            }
+
+            if (result.data === null || typeof result.data !== 'object') {
+                throw new Error('Data warga dari server tidak valid.');
+            }
+
+            const emptyRow = document.getElementById('citizens-empty-row');
+            const newRow = createCitizenTableRow(result.data);
+
+            if (emptyRow !== null) {
+                emptyRow.remove();
+            }
+
+            citizensTableBody.prepend(newRow);
+            renumberCitizenRows();
+            createCitizenForm.reset();
+
+            showCreateCitizenMessage(
+                result.message || 'Warga berhasil ditambahkan.',
+                'success'
+            );
+
+            setTimeout(function () {
+                if (createCitizenModal.open) {
+                    closeCreateCitizenModal();
+                }
+            }, 800);
+        } catch (error) {
+            showCreateCitizenMessage(
+                error.message || 'Tidak dapat terhubung ke server.',
+                'error'
+            );
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+            createCitizenForm.removeAttribute('aria-busy');
+        }
+    });
+}

@@ -122,7 +122,8 @@ body {
     font-weight: 600;
 }
 
-.form-group input {
+.form-group input,
+.form-group textarea {
     width: 100%;
     min-height: 50px;
     padding: 12px 14px;
@@ -138,15 +139,23 @@ body {
         background-color 180ms ease;
 }
 
-.form-group input::placeholder {
+.form-group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
     color: #94a3a0;
 }
 
-.form-group input:hover {
+.form-group input:hover,
+.form-group textarea:hover {
     border-color: #a7bcb7;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group textarea:focus {
     border-color: var(--color-primary);
     box-shadow: 0 0 0 4px rgb(15 118 110 / 12%);
 }
