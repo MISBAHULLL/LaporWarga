@@ -629,6 +629,31 @@ body {
     background: #fee2e2;
 }
 
+.complaint-status-submitted {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.complaint-status-verified {
+    color: #6d28d9;
+    background: #ede9fe;
+}
+
+.complaint-status-processing {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.complaint-status-completed {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.complaint-status-rejected {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
 .empty-table {
     padding: 40px 20px !important;
     color: var(--color-muted) !important;
