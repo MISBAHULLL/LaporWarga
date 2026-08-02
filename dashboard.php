@@ -5,30 +5,24 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/auth/auth-check.php';
 
+$pageTitle = 'Dashboard';
+$activePage = 'dashboard';
+
 $userName = $_SESSION['user_name'];
 $userEmail = $_SESSION['user_email'];
+
+require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/sidebar.php';
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<div class="app-main">
+    <?php require_once __DIR__ . '/includes/navbar.php'; ?>
 
-    <title>Dashboard | <?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?></title>
-
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-    <main class="setup-page">
+    <main class="app-content">
         <section class="setup-card">
-            <h1>Dashboard <?= htmlspecialchars(APP_NAME, ENT_QUOTES, 'UTF-8') ?></h1>
-
-            <p>
+            <h2>
                 Selamat datang,
-                <strong>
-                    <?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?>
-                </strong>.
-            </p>
+                <?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?>
+            </h2>
 
             <p>
                 Anda masuk menggunakan email
@@ -37,11 +31,8 @@ $userEmail = $_SESSION['user_email'];
 
             <div class="setup-status">
                 Login dan proteksi halaman berhasil dijalankan.
-            <form action="logout.php" method="POST">
-                <button type="submit">Logout</button>
-            </form>
             </div>
         </section>
     </main>
-</body>
-</html>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
