@@ -131,6 +131,14 @@ require_once __DIR__ . '/includes/sidebar.php';
                                             <div class="table-actions">
                                                 <button
                                                     type="button"
+                                                    class="action-button detail-action detail-user-button"
+                                                    data-user-id="<?= (int) $user['id'] ?>"
+                                                >
+                                                    Detail
+                                                </button>
+
+                                                <button
+                                                    type="button"
                                                     class="action-button edit-action edit-user-button"
                                                     data-user-id="<?= (int) $user['id'] ?>"
                                                 >
@@ -419,6 +427,74 @@ require_once __DIR__ . '/includes/sidebar.php';
 </dialog>
 
 <dialog
+    class="form-modal detail-modal"
+    id="detail-user-modal"
+    aria-labelledby="detail-user-modal-title"
+>
+    <div class="modal-header">
+        <div>
+            <h2 id="detail-user-modal-title">Detail Pengguna</h2>
+            <p>Informasi lengkap akun petugas WargaLapor.</p>
+        </div>
+
+        <button
+            type="button"
+            class="modal-close-button"
+            id="close-detail-user-modal"
+            aria-label="Tutup detail pengguna"
+        >
+            &times;
+        </button>
+    </div>
+
+    <div class="user-detail-content">
+        <dl class="user-detail-list">
+            <div class="user-detail-item">
+                <dt>Nama</dt>
+                <dd id="detail-user-name">-</dd>
+            </div>
+
+            <div class="user-detail-item">
+                <dt>Email</dt>
+                <dd id="detail-user-email">-</dd>
+            </div>
+
+            <div class="user-detail-item">
+                <dt>Nomor Telepon</dt>
+                <dd id="detail-user-phone">-</dd>
+            </div>
+
+            <div class="user-detail-item">
+                <dt>Status</dt>
+                <dd>
+                    <span
+                        class="status-badge status-inactive"
+                        id="detail-user-status"
+                    >
+                        -
+                    </span>
+                </dd>
+            </div>
+
+            <div class="user-detail-item">
+                <dt>Tanggal Dibuat</dt>
+                <dd id="detail-user-created-at">-</dd>
+            </div>
+        </dl>
+
+        <div class="modal-actions user-detail-actions">
+            <button
+                type="button"
+                class="primary-button"
+                id="dismiss-detail-user-modal"
+            >
+                Tutup
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<dialog
     class="form-modal confirm-modal"
     id="delete-user-modal"
     aria-labelledby="delete-user-modal-title"
@@ -460,6 +536,45 @@ require_once __DIR__ . '/includes/sidebar.php';
                 value="confirm"
             >
                 Ya, Hapus
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog
+    class="form-modal delete-success-modal"
+    id="delete-success-modal"
+    aria-labelledby="delete-success-modal-title"
+    aria-describedby="delete-success-message"
+>
+    <form method="dialog" class="delete-success">
+        <button
+            type="submit"
+            class="modal-close-button delete-success-close"
+            value="close"
+            aria-label="Tutup pemberitahuan"
+        >
+            &times;
+        </button>
+
+        <div class="delete-success-icon" aria-hidden="true">&#10003;</div>
+
+        <h2 id="delete-success-modal-title">
+            Pengguna Berhasil Dihapus
+        </h2>
+
+        <p id="delete-success-message">
+            Data pengguna sudah dihapus dari sistem WargaLapor.
+        </p>
+
+        <div class="modal-actions delete-success-actions">
+            <button
+                type="submit"
+                class="primary-button"
+                value="close"
+                autofocus
+            >
+                Oke
             </button>
         </div>
     </form>

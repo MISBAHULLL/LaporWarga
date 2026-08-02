@@ -868,6 +868,18 @@ body {
     cursor: pointer;
 }
 
+.detail-action {
+    color: #0f766e;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+}
+
+.detail-action:hover {
+    color: #ffffff;
+    background: #0f766e;
+    border-color: #0f766e;
+}
+
 .edit-action {
     color: #1d4ed8;
     background: #eff6ff;
@@ -897,18 +909,62 @@ body {
     opacity: 0.55;
 }
 
+.detail-modal {
+    width: min(calc(100% - 32px), 620px);
+}
+
+.user-detail-content {
+    padding: 24px;
+}
+
+.user-detail-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+}
+
+.user-detail-item {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.35fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+}
+
+.user-detail-item dt {
+    color: var(--color-muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.user-detail-item dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--color-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.user-detail-actions {
+    margin-top: 20px;
+}
+
 .confirm-modal {
-    width: min(calc(100% - 32px), 440px);
+    width: min(calc(100% - 32px), 480px);
     overflow: hidden;
 }
 
 .delete-confirmation {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 32px;
-    text-align: center;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+    padding: 28px 28px 0;
+    text-align: left;
 }
 
 .delete-modal-close {
@@ -919,27 +975,28 @@ body {
 
 .delete-confirmation-icon {
     display: grid;
-    width: 64px;
-    height: 64px;
-    margin-bottom: 20px;
+    grid-row: 1 / span 2;
+    width: 52px;
+    height: 52px;
     place-items: center;
     color: #b91c1c;
     background: #fef2f2;
     border: 2px solid #fecaca;
     border-radius: 50%;
-    font-size: 2rem;
+    font-size: 1.6rem;
     font-weight: 800;
     line-height: 1;
 }
 
 .delete-confirmation h2 {
-    margin: 0 0 10px;
+    grid-column: 2;
+    margin: 2px 44px 6px 0;
     color: var(--color-text);
-    font-size: 1.4rem;
+    font-size: 1.3rem;
 }
 
 .delete-confirmation p {
-    max-width: 340px;
+    grid-column: 2;
     margin: 0;
     color: var(--color-muted);
     font-size: 0.92rem;
@@ -952,9 +1009,17 @@ body {
 }
 
 .delete-confirmation-actions {
-    width: 100%;
-    margin-top: 26px;
-    padding-top: 0;
+    grid-column: 1 / -1;
+    margin: 24px -28px 0;
+    padding: 18px 28px;
+    background: #f8fafc;
+    border-top: 1px solid var(--color-border);
+}
+
+.delete-confirmation-actions .secondary-button,
+.delete-confirmation-actions .danger-button {
+    min-width: 112px;
+    min-height: 44px;
 }
 
 .danger-button {
@@ -980,13 +1045,140 @@ body {
     outline-offset: 3px;
 }
 
+.delete-success-modal {
+    width: min(calc(100% - 32px), 480px);
+    overflow: hidden;
+}
+
+.delete-success {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+    padding: 28px 28px 0;
+    text-align: left;
+}
+
+.delete-success-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+}
+
+.delete-success-icon {
+    display: grid;
+    grid-row: 1 / span 2;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    color: #15803d;
+    background: #f0fdf4;
+    border: 2px solid #bbf7d0;
+    border-radius: 50%;
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.delete-success h2 {
+    grid-column: 2;
+    margin: 2px 44px 6px 0;
+    color: var(--color-text);
+    font-size: 1.3rem;
+}
+
+.delete-success p {
+    grid-column: 2;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+
+.delete-success-actions {
+    grid-column: 1 / -1;
+    margin: 24px -28px 0;
+    padding: 18px 28px;
+    background: #f8fafc;
+    border-top: 1px solid var(--color-border);
+}
+
+.delete-success-actions .primary-button {
+    min-width: 112px;
+    min-height: 44px;
+}
+
 @media (max-width: 540px) {
+    .user-detail-content {
+        padding: 20px;
+    }
+
+    .user-detail-item {
+        grid-template-columns: 1fr;
+        gap: 5px;
+        align-items: start;
+    }
+
     .delete-confirmation {
-        padding: 28px 20px 20px;
+        grid-template-columns: 46px minmax(0, 1fr);
+        column-gap: 12px;
+        padding: 22px 20px 0;
     }
 
     .delete-modal-close {
         top: 14px;
         right: 14px;
+    }
+
+    .delete-confirmation-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.3rem;
+    }
+
+    .delete-confirmation h2 {
+        margin-right: 38px;
+        font-size: 1.15rem;
+    }
+
+    .delete-confirmation p {
+        font-size: 0.86rem;
+    }
+
+    .delete-confirmation-actions {
+        margin: 20px -20px 0;
+        padding: 16px 20px 20px;
+    }
+
+    .delete-success {
+        grid-template-columns: 46px minmax(0, 1fr);
+        column-gap: 12px;
+        padding: 22px 20px 0;
+    }
+
+    .delete-success-close {
+        top: 14px;
+        right: 14px;
+    }
+
+    .delete-success-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.25rem;
+    }
+
+    .delete-success h2 {
+        margin-right: 38px;
+        font-size: 1.15rem;
+    }
+
+    .delete-success p {
+        font-size: 0.86rem;
+    }
+
+    .delete-success-actions {
+        margin: 20px -20px 0;
+        padding: 16px 20px 20px;
     }
 }

@@ -156,10 +156,20 @@ function createTableCell(text, fieldName = null) {
 function createUserActionCell(userId) {
     const actionCell = document.createElement('td');
     const actionContainer = document.createElement('div');
+    const detailButton = document.createElement('button');
     const editButton = document.createElement('button');
     const deleteButton = document.createElement('button');
 
     actionContainer.classList.add('table-actions');
+
+    detailButton.type = 'button';
+    detailButton.classList.add(
+        'action-button',
+        'detail-action',
+        'detail-user-button'
+    );
+    detailButton.dataset.userId = String(userId);
+    detailButton.textContent = 'Detail';
 
     editButton.type = 'button';
     editButton.classList.add(
@@ -179,7 +189,7 @@ function createUserActionCell(userId) {
     deleteButton.dataset.userId = String(userId);
     deleteButton.textContent = 'Hapus';
 
-    actionContainer.append(editButton, deleteButton);
+    actionContainer.append(detailButton, editButton, deleteButton);
     actionCell.appendChild(actionContainer);
 
     return actionCell;
@@ -343,6 +353,151 @@ if (createUserForm !== null && usersTableBody !== null) {
             submitButton.disabled = false;
             submitButton.textContent = originalButtonText;
             createUserForm.removeAttribute('aria-busy');
+        }
+    });
+}
+
+const detailUserModal = document.getElementById('detail-user-modal');
+const closeDetailUserModalButton = document.getElementById(
+    'close-detail-user-modal'
+);
+const dismissDetailUserModalButton = document.getElementById(
+    'dismiss-detail-user-modal'
+);
+const detailUserName = document.getElementById('detail-user-name');
+const detailUserEmail = document.getElementById('detail-user-email');
+const detailUserPhone = document.getElementById('detail-user-phone');
+const detailUserStatus = document.getElementById('detail-user-status');
+const detailUserCreatedAt = document.getElementById(
+    'detail-user-created-at'
+);
+
+function formatUserDate(dateValue) {
+    if (typeof dateValue !== 'string' || dateValue.trim() === '') {
+        return '-';
+    }
+
+    const normalizedDate = dateValue.replace(' ', 'T');
+    const date = new Date(normalizedDate);
+
+    if (Number.isNaN(date.getTime())) {
+        return dateValue;
+    }
+
+    return new Intl.DateTimeFormat('id-ID', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+    }).format(date);
+}
+
+function fillDetailUserModal(user) {
+    const isActive = user.status === 'active';
+
+    detailUserName.textContent = user.name;
+    detailUserEmail.textContent = user.email;
+    detailUserPhone.textContent = user.phone ?? '-';
+    detailUserCreatedAt.textContent = formatUserDate(user.created_at);
+    detailUserStatus.classList.remove('status-active', 'status-inactive');
+    detailUserStatus.classList.add(
+        isActive ? 'status-active' : 'status-inactive'
+    );
+    detailUserStatus.textContent = isActive ? 'Aktif' : 'Nonaktif';
+}
+
+function closeDetailUserModal() {
+    if (detailUserModal.open) {
+        detailUserModal.close();
+    }
+}
+
+if (
+    usersTableBody !== null
+    && detailUserModal !== null
+    && closeDetailUserModalButton !== null
+    && dismissDetailUserModalButton !== null
+    && detailUserName !== null
+    && detailUserEmail !== null
+    && detailUserPhone !== null
+    && detailUserStatus !== null
+    && detailUserCreatedAt !== null
+) {
+    usersTableBody.addEventListener('click', async function (event) {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const detailButton = event.target.closest('.detail-user-button');
+
+        if (detailButton === null || !usersTableBody.contains(detailButton)) {
+            return;
+        }
+
+        const userId = detailButton.dataset.userId;
+
+        if (userId === undefined || !/^\d+$/.test(userId)) {
+            window.alert('ID pengguna tidak valid. Muat ulang halaman.');
+            return;
+        }
+
+        const originalButtonText = detailButton.textContent;
+
+        detailButton.disabled = true;
+        detailButton.textContent = 'Memuat...';
+
+        try {
+            const response = await fetch(
+                `api/users/detail.php?id=${encodeURIComponent(userId)}`,
+                {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                }
+            );
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Respons server tidak berupa JSON yang valid.');
+            }
+
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(
+                    result.message || 'Detail pengguna gagal diambil.'
+                );
+            }
+
+            fillDetailUserModal(result.data);
+            detailUserModal.showModal();
+        } catch (error) {
+            window.alert(
+                error.message || 'Tidak dapat mengambil detail pengguna.'
+            );
+        } finally {
+            detailButton.disabled = false;
+            detailButton.textContent = originalButtonText;
+        }
+    });
+
+    closeDetailUserModalButton.addEventListener(
+        'click',
+        closeDetailUserModal
+    );
+
+    dismissDetailUserModalButton.addEventListener(
+        'click',
+        closeDetailUserModal
+    );
+
+    detailUserModal.addEventListener('click', function (event) {
+        if (event.target === detailUserModal) {
+            closeDetailUserModal();
         }
     });
 }
@@ -631,6 +786,22 @@ if (
 
 const deleteUserModal = document.getElementById('delete-user-modal');
 const deleteUserName = document.getElementById('delete-user-name');
+const deleteSuccessModal = document.getElementById('delete-success-modal');
+const deleteSuccessMessage = document.getElementById(
+    'delete-success-message'
+);
+
+function showDeleteSuccessMessage(message) {
+    if (deleteSuccessModal === null || deleteSuccessMessage === null) {
+        return;
+    }
+
+    deleteSuccessMessage.textContent = message;
+
+    if (!deleteSuccessModal.open) {
+        deleteSuccessModal.showModal();
+    }
+}
 
 function requestDeleteConfirmation(userName) {
     if (deleteUserModal === null || deleteUserName === null) {
@@ -656,6 +827,14 @@ if (deleteUserModal !== null) {
     deleteUserModal.addEventListener('click', function (event) {
         if (event.target === deleteUserModal) {
             deleteUserModal.close('cancel');
+        }
+    });
+}
+
+if (deleteSuccessModal !== null) {
+    deleteSuccessModal.addEventListener('click', function (event) {
+        if (event.target === deleteSuccessModal) {
+            deleteSuccessModal.close();
         }
     });
 }
@@ -746,7 +925,7 @@ if (usersTableBody !== null) {
                 usersTableBody.appendChild(createUsersEmptyRow());
             }
 
-            window.alert(
+            showDeleteSuccessMessage(
                 result.message || 'Pengguna berhasil dihapus.'
             );
         } catch (error) {
