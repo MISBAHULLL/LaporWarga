@@ -44,3 +44,73 @@ if (sidebarToggle !== null && sidebarOverlay !== null) {
         }
     });
 }
+
+const openCreateUserModalButton = document.getElementById(
+    'open-create-user-modal'
+);
+const createUserModal = document.getElementById('create-user-modal');
+const closeCreateUserModalButton = document.getElementById(
+    'close-create-user-modal'
+);
+const cancelCreateUserButton = document.getElementById(
+    'cancel-create-user'
+);
+const createUserForm = document.getElementById('create-user-form');
+const createUserMessage = document.getElementById(
+    'create-user-message'
+);
+
+function clearCreateUserFormState() {
+    const errorElements = createUserForm.querySelectorAll('.form-error');
+
+    errorElements.forEach(function (errorElement) {
+        errorElement.textContent = '';
+    });
+
+    createUserMessage.textContent = '';
+    createUserMessage.classList.remove('is-error', 'is-success');
+    createUserMessage.hidden = true;
+}
+
+function closeCreateUserModal() {
+    createUserModal.close();
+}
+
+if (
+    openCreateUserModalButton !== null
+    && createUserModal !== null
+    && closeCreateUserModalButton !== null
+    && cancelCreateUserButton !== null
+    && createUserForm !== null
+    && createUserMessage !== null
+) {
+    openCreateUserModalButton.addEventListener('click', function () {
+        clearCreateUserFormState();
+        createUserModal.showModal();
+
+        const nameInput = document.getElementById('create-user-name');
+
+        if (nameInput !== null) {
+            nameInput.focus();
+        }
+    });
+
+    closeCreateUserModalButton.addEventListener('click', function () {
+        closeCreateUserModal();
+    });
+
+    cancelCreateUserButton.addEventListener('click', function () {
+        closeCreateUserModal();
+    });
+
+    createUserModal.addEventListener('click', function (event) {
+        if (event.target === createUserModal) {
+            closeCreateUserModal();
+        }
+    });
+
+    createUserModal.addEventListener('close', function () {
+        createUserForm.reset();
+        clearCreateUserFormState();
+    });
+}
