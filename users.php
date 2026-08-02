@@ -60,9 +60,9 @@ require_once __DIR__ . '/includes/sidebar.php';
                             </tr>
                         </thead>
 
-                        <tbody>
+                        <tbody id="users-table-body">
                             <?php if ($users === []): ?>
-                                <tr>
+                                <tr id="users-empty-row">
                                     <td colspan="6" class="empty-table">
                                         Belum ada data pengguna.
                                     </td>
@@ -73,8 +73,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     $isActive = $user['status'] === 'active';
                                     $statusLabel = $isActive ? 'Aktif' : 'Nonaktif';
                                     ?>
-                                    <tr>
-                                        <td><?= $index + 1 ?></td>
+                                    <tr data-user-id="<?= (int) $user['id'] ?>">
+                                        <td data-row-number><?= $index + 1 ?></td>
 
                                         <td>
                                             <?= htmlspecialchars(

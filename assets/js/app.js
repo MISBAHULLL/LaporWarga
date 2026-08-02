@@ -114,3 +114,178 @@ if (
         clearCreateUserFormState();
     });
 }
+
+const usersTableBody = document.getElementById('users-table-body');
+
+function showCreateUserMessage(message, type) {
+    createUserMessage.textContent = message;
+    createUserMessage.classList.remove('is-error', 'is-success');
+    createUserMessage.classList.add(
+        type === 'success' ? 'is-success' : 'is-error'
+    );
+    createUserMessage.hidden = false;
+}
+
+function showCreateUserErrors(errors) {
+    const errorElements = createUserForm.querySelectorAll('.form-error');
+
+    errorElements.forEach(function (errorElement) {
+        const fieldName = errorElement.dataset.errorFor;
+
+        if (
+            fieldName !== undefined
+            && Object.prototype.hasOwnProperty.call(errors, fieldName)
+        ) {
+            errorElement.textContent = errors[fieldName];
+        }
+    });
+}
+
+function createTableCell(text) {
+    const cell = document.createElement('td');
+
+    cell.textContent = text;
+
+    return cell;
+}
+
+function createUserTableRow(user) {
+    const row = document.createElement('tr');
+    const numberCell = createTableCell('');
+    const statusCell = document.createElement('td');
+    const statusBadge = document.createElement('span');
+    const isActive = user.status === 'active';
+
+    row.dataset.userId = String(user.id);
+
+    numberCell.dataset.rowNumber = '';
+
+    statusBadge.classList.add(
+        'status-badge',
+        isActive ? 'status-active' : 'status-inactive'
+    );
+    statusBadge.textContent = isActive ? 'Aktif' : 'Nonaktif';
+
+    statusCell.appendChild(statusBadge);
+
+    row.appendChild(numberCell);
+    row.appendChild(createTableCell(user.name));
+    row.appendChild(createTableCell(user.email));
+    row.appendChild(createTableCell(user.phone ?? '-'));
+    row.appendChild(statusCell);
+    row.appendChild(createTableCell(user.created_at));
+
+    return row;
+}
+
+function renumberUserRows() {
+    const userRows = usersTableBody.querySelectorAll('tr[data-user-id]');
+
+    userRows.forEach(function (row, index) {
+        const numberCell = row.querySelector('[data-row-number]');
+
+        if (numberCell !== null) {
+            numberCell.textContent = String(index + 1);
+        }
+    });
+}
+
+if (createUserForm !== null && usersTableBody !== null) {
+    createUserForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (!createUserForm.reportValidity()) {
+            return;
+        }
+
+        clearCreateUserFormState();
+
+        const submitButton = createUserForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton === null) {
+            return;
+        }
+
+        const originalButtonText = submitButton.textContent;
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Menyimpan...';
+        createUserForm.setAttribute('aria-busy', 'true');
+
+        try {
+            const formData = new FormData(createUserForm);
+
+            const response = await fetch(createUserForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Respons server tidak berupa JSON yang valid.');
+            }
+
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                if (
+                    result.errors !== null
+                    && typeof result.errors === 'object'
+                ) {
+                    showCreateUserErrors(result.errors);
+                }
+
+                showCreateUserMessage(
+                    result.message || 'Pengguna gagal ditambahkan.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (
+                result.data === null
+                || typeof result.data !== 'object'
+            ) {
+                throw new Error('Data pengguna dari server tidak valid.');
+            }
+
+            const emptyRow = document.getElementById('users-empty-row');
+            const newRow = createUserTableRow(result.data);
+
+            if (emptyRow !== null) {
+                emptyRow.remove();
+            }
+
+            usersTableBody.prepend(newRow);
+            renumberUserRows();
+
+            createUserForm.reset();
+
+            showCreateUserMessage(
+                result.message || 'Pengguna berhasil ditambahkan.',
+                'success'
+            );
+        } catch (error) {
+            showCreateUserMessage(
+                error.message || 'Tidak dapat terhubung ke server.',
+                'error'
+            );
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+            createUserForm.removeAttribute('aria-busy');
+        }
+    });
+}
