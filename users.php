@@ -77,7 +77,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     <tr data-user-id="<?= (int) $user['id'] ?>">
                                         <td data-row-number><?= $index + 1 ?></td>
 
-                                        <td>
+                                        <td data-user-field="name">
                                             <?= htmlspecialchars(
                                                 $user['name'],
                                                 ENT_QUOTES,
@@ -85,7 +85,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                             ) ?>
                                         </td>
 
-                                        <td>
+                                        <td data-user-field="email">
                                             <?= htmlspecialchars(
                                                 $user['email'],
                                                 ENT_QUOTES,
@@ -93,7 +93,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                             ) ?>
                                         </td>
 
-                                        <td>
+                                        <td data-user-field="phone">
                                             <?= htmlspecialchars(
                                                 $user['phone'] ?? '-',
                                                 ENT_QUOTES,
@@ -101,7 +101,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                             ) ?>
                                         </td>
 
-                                        <td>
+                                        <td data-user-field="status">
                                             <span
                                                 class="status-badge <?= $isActive
                                                     ? 'status-active'

@@ -141,10 +141,14 @@ function showCreateUserErrors(errors) {
     });
 }
 
-function createTableCell(text) {
+function createTableCell(text, fieldName = null) {
     const cell = document.createElement('td');
 
     cell.textContent = text;
+
+    if (fieldName !== null) {
+        cell.dataset.userField = fieldName;
+    }
 
     return cell;
 }
@@ -181,6 +185,7 @@ function createUserTableRow(user) {
     row.dataset.userId = String(user.id);
 
     numberCell.dataset.rowNumber = '';
+    statusCell.dataset.userField = 'status';
 
     statusBadge.classList.add(
         'status-badge',
@@ -191,9 +196,9 @@ function createUserTableRow(user) {
     statusCell.appendChild(statusBadge);
 
     row.appendChild(numberCell);
-    row.appendChild(createTableCell(user.name));
-    row.appendChild(createTableCell(user.email));
-    row.appendChild(createTableCell(user.phone ?? '-'));
+    row.appendChild(createTableCell(user.name, 'name'));
+    row.appendChild(createTableCell(user.email, 'email'));
+    row.appendChild(createTableCell(user.phone ?? '-', 'phone'));
     row.appendChild(statusCell);
     row.appendChild(createTableCell(user.created_at));
     row.appendChild(createUserActionCell(user.id));
@@ -315,6 +320,288 @@ if (createUserForm !== null && usersTableBody !== null) {
             submitButton.disabled = false;
             submitButton.textContent = originalButtonText;
             createUserForm.removeAttribute('aria-busy');
+        }
+    });
+}
+
+const editUserModal = document.getElementById('edit-user-modal');
+const closeEditUserModalButton = document.getElementById(
+    'close-edit-user-modal'
+);
+const cancelEditUserButton = document.getElementById('cancel-edit-user');
+const editUserForm = document.getElementById('edit-user-form');
+const editUserMessage = document.getElementById('edit-user-message');
+const editUserIdInput = document.getElementById('edit-user-id');
+const editUserNameInput = document.getElementById('edit-user-name');
+const editUserEmailInput = document.getElementById('edit-user-email');
+const editUserPhoneInput = document.getElementById('edit-user-phone');
+const editUserStatusInput = document.getElementById('edit-user-status');
+
+function clearEditUserFormState() {
+    const errorElements = editUserForm.querySelectorAll('.form-error');
+
+    errorElements.forEach(function (errorElement) {
+        errorElement.textContent = '';
+    });
+
+    editUserMessage.textContent = '';
+    editUserMessage.classList.remove('is-error', 'is-success');
+    editUserMessage.hidden = true;
+}
+
+function showEditUserMessage(message, type) {
+    editUserMessage.textContent = message;
+    editUserMessage.classList.remove('is-error', 'is-success');
+    editUserMessage.classList.add(
+        type === 'success' ? 'is-success' : 'is-error'
+    );
+    editUserMessage.hidden = false;
+}
+
+function showEditUserErrors(errors) {
+    const errorElements = editUserForm.querySelectorAll('.form-error');
+
+    errorElements.forEach(function (errorElement) {
+        const fieldName = errorElement.dataset.errorFor;
+
+        if (
+            fieldName !== undefined
+            && Object.prototype.hasOwnProperty.call(errors, fieldName)
+        ) {
+            errorElement.textContent = errors[fieldName];
+        }
+    });
+}
+
+function fillEditUserForm(user) {
+    editUserIdInput.value = String(user.id);
+    editUserNameInput.value = user.name;
+    editUserEmailInput.value = user.email;
+    editUserPhoneInput.value = user.phone ?? '';
+    editUserStatusInput.value = user.status;
+}
+
+function updateUserTableRow(user) {
+    const row = usersTableBody.querySelector(
+        `tr[data-user-id="${String(user.id)}"]`
+    );
+
+    if (row === null) {
+        return;
+    }
+
+    const nameCell = row.querySelector('[data-user-field="name"]');
+    const emailCell = row.querySelector('[data-user-field="email"]');
+    const phoneCell = row.querySelector('[data-user-field="phone"]');
+    const statusCell = row.querySelector('[data-user-field="status"]');
+    const statusBadge = statusCell?.querySelector('.status-badge');
+    const isActive = user.status === 'active';
+
+    if (nameCell !== null) {
+        nameCell.textContent = user.name;
+    }
+
+    if (emailCell !== null) {
+        emailCell.textContent = user.email;
+    }
+
+    if (phoneCell !== null) {
+        phoneCell.textContent = user.phone ?? '-';
+    }
+
+    if (statusBadge !== null && statusBadge !== undefined) {
+        statusBadge.classList.remove('status-active', 'status-inactive');
+        statusBadge.classList.add(
+            isActive ? 'status-active' : 'status-inactive'
+        );
+        statusBadge.textContent = isActive ? 'Aktif' : 'Nonaktif';
+    }
+
+    if (user.is_current_user === true) {
+        const navbarUserName = document.querySelector('.navbar-user-name');
+
+        if (navbarUserName !== null) {
+            navbarUserName.textContent = user.name;
+        }
+    }
+}
+
+function closeEditUserModal() {
+    editUserModal.close();
+}
+
+if (
+    usersTableBody !== null
+    && editUserModal !== null
+    && closeEditUserModalButton !== null
+    && cancelEditUserButton !== null
+    && editUserForm !== null
+    && editUserMessage !== null
+    && editUserIdInput !== null
+    && editUserNameInput !== null
+    && editUserEmailInput !== null
+    && editUserPhoneInput !== null
+    && editUserStatusInput !== null
+) {
+    usersTableBody.addEventListener('click', async function (event) {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const editButton = event.target.closest('.edit-user-button');
+
+        if (editButton === null || !usersTableBody.contains(editButton)) {
+            return;
+        }
+
+        const userId = editButton.dataset.userId;
+
+        if (userId === undefined || !/^\d+$/.test(userId)) {
+            window.alert('ID pengguna tidak valid.');
+            return;
+        }
+
+        const originalButtonText = editButton.textContent;
+
+        editButton.disabled = true;
+        editButton.textContent = 'Memuat...';
+
+        try {
+            const response = await fetch(
+                `api/users/detail.php?id=${encodeURIComponent(userId)}`,
+                {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                }
+            );
+
+            const result = await response.json();
+
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(
+                    result.message || 'Detail pengguna gagal diambil.'
+                );
+            }
+
+            clearEditUserFormState();
+            fillEditUserForm(result.data);
+            editUserModal.showModal();
+            editUserNameInput.focus();
+        } catch (error) {
+            window.alert(
+                error.message || 'Tidak dapat mengambil detail pengguna.'
+            );
+        } finally {
+            editButton.disabled = false;
+            editButton.textContent = originalButtonText;
+        }
+    });
+
+    closeEditUserModalButton.addEventListener('click', function () {
+        closeEditUserModal();
+    });
+
+    cancelEditUserButton.addEventListener('click', function () {
+        closeEditUserModal();
+    });
+
+    editUserModal.addEventListener('click', function (event) {
+        if (event.target === editUserModal) {
+            closeEditUserModal();
+        }
+    });
+
+    editUserModal.addEventListener('close', function () {
+        editUserForm.reset();
+        clearEditUserFormState();
+    });
+
+    editUserForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (!editUserForm.reportValidity()) {
+            return;
+        }
+
+        clearEditUserFormState();
+
+        const submitButton = editUserForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton === null) {
+            return;
+        }
+
+        const originalButtonText = submitButton.textContent;
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Menyimpan...';
+        editUserForm.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch(editUserForm.action, {
+                method: 'POST',
+                body: new FormData(editUserForm),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Respons server tidak berupa JSON yang valid.');
+            }
+
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                if (
+                    result.errors !== null
+                    && typeof result.errors === 'object'
+                ) {
+                    showEditUserErrors(result.errors);
+                }
+
+                showEditUserMessage(
+                    result.message || 'Pengguna gagal diperbarui.',
+                    'error'
+                );
+                return;
+            }
+
+            updateUserTableRow(result.data);
+            showEditUserMessage(
+                result.message || 'Pengguna berhasil diperbarui.',
+                'success'
+            );
+
+            setTimeout(function () {
+                if (editUserModal.open) {
+                    closeEditUserModal();
+                }
+            }, 800);
+        } catch (error) {
+            showEditUserMessage(
+                error.message || 'Tidak dapat terhubung ke server.',
+                'error'
+            );
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+            editUserForm.removeAttribute('aria-busy');
         }
     });
 }
