@@ -879,3 +879,114 @@ body {
     background: #1d4ed8;
     border-color: #1d4ed8;
 }
+
+.delete-action {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.delete-action:hover:not(:disabled) {
+    color: #ffffff;
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.action-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.confirm-modal {
+    width: min(calc(100% - 32px), 440px);
+    overflow: hidden;
+}
+
+.delete-confirmation {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px;
+    text-align: center;
+}
+
+.delete-modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+}
+
+.delete-confirmation-icon {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 20px;
+    place-items: center;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 2px solid #fecaca;
+    border-radius: 50%;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.delete-confirmation h2 {
+    margin: 0 0 10px;
+    color: var(--color-text);
+    font-size: 1.4rem;
+}
+
+.delete-confirmation p {
+    max-width: 340px;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+
+.delete-confirmation strong {
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+.delete-confirmation-actions {
+    width: 100%;
+    margin-top: 26px;
+    padding-top: 0;
+}
+
+.danger-button {
+    min-height: 44px;
+    padding: 10px 18px;
+    color: #ffffff;
+    background: #b91c1c;
+    border: 1px solid #b91c1c;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.danger-button:hover {
+    background: #991b1b;
+    border-color: #991b1b;
+}
+
+.danger-button:focus-visible {
+    outline: 3px solid rgb(185 28 28 / 22%);
+    outline-offset: 3px;
+}
+
+@media (max-width: 540px) {
+    .delete-confirmation {
+        padding: 28px 20px 20px;
+    }
+
+    .delete-modal-close {
+        top: 14px;
+        right: 14px;
+    }
+}

@@ -157,6 +157,7 @@ function createUserActionCell(userId) {
     const actionCell = document.createElement('td');
     const actionContainer = document.createElement('div');
     const editButton = document.createElement('button');
+    const deleteButton = document.createElement('button');
 
     actionContainer.classList.add('table-actions');
 
@@ -169,7 +170,16 @@ function createUserActionCell(userId) {
     editButton.dataset.userId = String(userId);
     editButton.textContent = 'Edit';
 
-    actionContainer.appendChild(editButton);
+    deleteButton.type = 'button';
+    deleteButton.classList.add(
+        'action-button',
+        'delete-action',
+        'delete-user-button'
+    );
+    deleteButton.dataset.userId = String(userId);
+    deleteButton.textContent = 'Hapus';
+
+    actionContainer.append(editButton, deleteButton);
     actionCell.appendChild(actionContainer);
 
     return actionCell;
@@ -216,6 +226,19 @@ function renumberUserRows() {
             numberCell.textContent = String(index + 1);
         }
     });
+}
+
+function createUsersEmptyRow() {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    row.id = 'users-empty-row';
+    cell.colSpan = 7;
+    cell.classList.add('empty-table');
+    cell.textContent = 'Belum ada data pengguna.';
+    row.appendChild(cell);
+
+    return row;
 }
 
 if (createUserForm !== null && usersTableBody !== null) {
@@ -602,6 +625,139 @@ if (
             submitButton.disabled = false;
             submitButton.textContent = originalButtonText;
             editUserForm.removeAttribute('aria-busy');
+        }
+    });
+}
+
+const deleteUserModal = document.getElementById('delete-user-modal');
+const deleteUserName = document.getElementById('delete-user-name');
+
+function requestDeleteConfirmation(userName) {
+    if (deleteUserModal === null || deleteUserName === null) {
+        return Promise.resolve(false);
+    }
+
+    deleteUserName.textContent = userName;
+    deleteUserModal.returnValue = 'cancel';
+    deleteUserModal.showModal();
+
+    return new Promise(function (resolve) {
+        deleteUserModal.addEventListener(
+            'close',
+            function () {
+                resolve(deleteUserModal.returnValue === 'confirm');
+            },
+            { once: true }
+        );
+    });
+}
+
+if (deleteUserModal !== null) {
+    deleteUserModal.addEventListener('click', function (event) {
+        if (event.target === deleteUserModal) {
+            deleteUserModal.close('cancel');
+        }
+    });
+}
+
+if (usersTableBody !== null) {
+    usersTableBody.addEventListener('click', async function (event) {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const deleteButton = event.target.closest('.delete-user-button');
+
+        if (
+            deleteButton === null
+            || !usersTableBody.contains(deleteButton)
+            || deleteButton.disabled
+        ) {
+            return;
+        }
+
+        const userId = deleteButton.dataset.userId;
+
+        if (userId === undefined || !/^\d+$/.test(userId)) {
+            window.alert('ID pengguna tidak valid. Muat ulang halaman.');
+            return;
+        }
+
+        const userRow = deleteButton.closest('tr[data-user-id]');
+        const nameCell = userRow?.querySelector('[data-user-field="name"]');
+        const userName = nameCell?.textContent?.trim() || 'pengguna ini';
+        const isConfirmed = await requestDeleteConfirmation(userName);
+
+        if (!isConfirmed) {
+            return;
+        }
+
+        const csrfToken = usersTableBody.dataset.csrfToken;
+
+        if (csrfToken === undefined || csrfToken === '') {
+            window.alert('Token keamanan tidak tersedia. Muat ulang halaman.');
+            return;
+        }
+
+        const originalButtonText = deleteButton.textContent;
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = 'Menghapus...';
+
+        try {
+            const formData = new FormData();
+
+            formData.append('csrf_token', csrfToken);
+            formData.append('id', userId);
+
+            const response = await fetch('api/users/delete.php', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Respons server tidak berupa JSON yang valid.');
+            }
+
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(
+                    result.message || 'Pengguna gagal dihapus.'
+                );
+            }
+
+            userRow?.remove();
+            renumberUserRows();
+
+            if (
+                usersTableBody.querySelector('tr[data-user-id]') === null
+            ) {
+                usersTableBody.appendChild(createUsersEmptyRow());
+            }
+
+            window.alert(
+                result.message || 'Pengguna berhasil dihapus.'
+            );
+        } catch (error) {
+            window.alert(
+                error.message || 'Tidak dapat terhubung ke server.'
+            );
+        } finally {
+            if (deleteButton.isConnected) {
+                deleteButton.disabled = false;
+                deleteButton.textContent = originalButtonText;
+            }
         }
     });
 }

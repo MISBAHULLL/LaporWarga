@@ -61,7 +61,14 @@ require_once __DIR__ . '/includes/sidebar.php';
                             </tr>
                         </thead>
 
-                        <tbody id="users-table-body">
+                        <tbody
+                            id="users-table-body"
+                            data-csrf-token="<?= htmlspecialchars(
+                                $csrfToken,
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>"
+                        >
                             <?php if ($users === []): ?>
                                 <tr id="users-empty-row">
                                     <td colspan="7" class="empty-table">
@@ -72,6 +79,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <?php foreach ($users as $index => $user): ?>
                                     <?php
                                     $isActive = $user['status'] === 'active';
+                                    $isCurrentUser =
+                                        (int) $user['id'] === $_SESSION['user_id'];
                                     $statusLabel = $isActive ? 'Aktif' : 'Nonaktif';
                                     ?>
                                     <tr data-user-id="<?= (int) $user['id'] ?>">
@@ -126,6 +135,20 @@ require_once __DIR__ . '/includes/sidebar.php';
                                                     data-user-id="<?= (int) $user['id'] ?>"
                                                 >
                                                     Edit
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    class="action-button delete-action delete-user-button"
+                                                    data-user-id="<?= (int) $user['id'] ?>"
+                                                    <?= $isCurrentUser
+                                                        ? 'disabled aria-disabled="true"'
+                                                        : '' ?>
+                                                    title="<?= $isCurrentUser
+                                                        ? 'Akun yang sedang digunakan tidak dapat dihapus'
+                                                        : 'Hapus pengguna' ?>"
+                                                >
+                                                    Hapus
                                                 </button>
                                             </div>
                                         </td>
@@ -390,6 +413,53 @@ require_once __DIR__ . '/includes/sidebar.php';
 
             <button type="submit" class="primary-button">
                 Simpan Perubahan
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog
+    class="form-modal confirm-modal"
+    id="delete-user-modal"
+    aria-labelledby="delete-user-modal-title"
+    aria-describedby="delete-user-modal-description"
+>
+    <form method="dialog" class="delete-confirmation">
+        <button
+            type="submit"
+            class="modal-close-button delete-modal-close"
+            value="cancel"
+            aria-label="Tutup konfirmasi hapus"
+        >
+            &times;
+        </button>
+
+        <div class="delete-confirmation-icon" aria-hidden="true">!</div>
+
+        <h2 id="delete-user-modal-title">Hapus Pengguna?</h2>
+
+        <p id="delete-user-modal-description">
+            Anda akan menghapus
+            <strong id="delete-user-name">pengguna ini</strong>.
+            Data yang sudah dihapus tidak dapat dipulihkan.
+        </p>
+
+        <div class="modal-actions delete-confirmation-actions">
+            <button
+                type="submit"
+                class="secondary-button"
+                value="cancel"
+                autofocus
+            >
+                Batal
+            </button>
+
+            <button
+                type="submit"
+                class="danger-button"
+                value="confirm"
+            >
+                Ya, Hapus
             </button>
         </div>
     </form>
