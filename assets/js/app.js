@@ -149,6 +149,28 @@ function createTableCell(text) {
     return cell;
 }
 
+function createUserActionCell(userId) {
+    const actionCell = document.createElement('td');
+    const actionContainer = document.createElement('div');
+    const editButton = document.createElement('button');
+
+    actionContainer.classList.add('table-actions');
+
+    editButton.type = 'button';
+    editButton.classList.add(
+        'action-button',
+        'edit-action',
+        'edit-user-button'
+    );
+    editButton.dataset.userId = String(userId);
+    editButton.textContent = 'Edit';
+
+    actionContainer.appendChild(editButton);
+    actionCell.appendChild(actionContainer);
+
+    return actionCell;
+}
+
 function createUserTableRow(user) {
     const row = document.createElement('tr');
     const numberCell = createTableCell('');
@@ -174,6 +196,7 @@ function createUserTableRow(user) {
     row.appendChild(createTableCell(user.phone ?? '-'));
     row.appendChild(statusCell);
     row.appendChild(createTableCell(user.created_at));
+    row.appendChild(createUserActionCell(user.id));
 
     return row;
 }
@@ -277,6 +300,12 @@ if (createUserForm !== null && usersTableBody !== null) {
                 result.message || 'Pengguna berhasil ditambahkan.',
                 'success'
             );
+
+            setTimeout(function () {
+                if (createUserModal.open) {
+                    closeCreateUserModal();
+                }           
+            }, 800);
         } catch (error) {
             showCreateUserMessage(
                 error.message || 'Tidak dapat terhubung ke server.',

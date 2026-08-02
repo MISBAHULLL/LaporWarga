@@ -57,13 +57,14 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <th scope="col">Telepon</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Tanggal Dibuat</th>
+                                <th scope="col">Aksi</th>
                             </tr>
                         </thead>
 
                         <tbody id="users-table-body">
                             <?php if ($users === []): ?>
                                 <tr id="users-empty-row">
-                                    <td colspan="6" class="empty-table">
+                                    <td colspan="7" class="empty-table">
                                         Belum ada data pengguna.
                                     </td>
                                 </tr>
@@ -116,6 +117,17 @@ require_once __DIR__ . '/includes/sidebar.php';
                                                 ENT_QUOTES,
                                                 'UTF-8'
                                             ) ?>
+                                        </td>
+                                        <td>
+                                            <div class="table-actions">
+                                                <button
+                                                    type="button"
+                                                    class="action-button edit-action edit-user-button"
+                                                    data-user-id="<?= (int) $user['id'] ?>"
+                                                >
+                                                    Edit
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -265,6 +277,119 @@ require_once __DIR__ . '/includes/sidebar.php';
 
             <button type="submit" class="primary-button">
                 Simpan Pengguna
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="form-modal" id="edit-user-modal">
+    <div class="modal-header">
+        <div>
+            <h2>Edit Pengguna</h2>
+            <p>Perbarui informasi akun petugas WargaLapor.</p>
+        </div>
+
+        <button
+            type="button"
+            class="modal-close-button"
+            id="close-edit-user-modal"
+            aria-label="Tutup modal"
+        >
+            &times;
+        </button>
+    </div>
+
+    <form
+        action="api/users/update.php"
+        method="POST"
+        class="modal-form"
+        id="edit-user-form"
+    >
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars(
+                $csrfToken,
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>"
+        >
+
+        <input type="hidden" name="id" id="edit-user-id">
+
+        <div class="form-message" id="edit-user-message" hidden></div>
+
+        <div class="form-group">
+            <label for="edit-user-name">Nama</label>
+
+            <input
+                type="text"
+                id="edit-user-name"
+                name="name"
+                minlength="3"
+                maxlength="100"
+                autocomplete="name"
+                required
+            >
+
+            <small class="form-error" data-error-for="name"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="edit-user-email">Email</label>
+
+            <input
+                type="email"
+                id="edit-user-email"
+                name="email"
+                maxlength="100"
+                autocomplete="email"
+                required
+            >
+
+            <small class="form-error" data-error-for="email"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="edit-user-phone">Nomor Telepon</label>
+
+            <input
+                type="tel"
+                id="edit-user-phone"
+                name="phone"
+                maxlength="20"
+                autocomplete="tel"
+            >
+
+            <small class="form-error" data-error-for="phone"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="edit-user-status">Status</label>
+
+            <select
+                id="edit-user-status"
+                name="status"
+                required
+            >
+                <option value="active">Aktif</option>
+                <option value="inactive">Nonaktif</option>
+            </select>
+
+            <small class="form-error" data-error-for="status"></small>
+        </div>
+
+        <div class="modal-actions">
+            <button
+                type="button"
+                class="secondary-button"
+                id="cancel-edit-user"
+            >
+                Batal
+            </button>
+
+            <button type="submit" class="primary-button">
+                Simpan Perubahan
             </button>
         </div>
     </form>
