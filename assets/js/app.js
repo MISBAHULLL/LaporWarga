@@ -372,7 +372,7 @@ const detailUserCreatedAt = document.getElementById(
     'detail-user-created-at'
 );
 
-function formatUserDate(dateValue) {
+function formatDateTime(dateValue) {
     if (typeof dateValue !== 'string' || dateValue.trim() === '') {
         return '-';
     }
@@ -396,7 +396,7 @@ function fillDetailUserModal(user) {
     detailUserName.textContent = user.name;
     detailUserEmail.textContent = user.email;
     detailUserPhone.textContent = user.phone ?? '-';
-    detailUserCreatedAt.textContent = formatUserDate(user.created_at);
+    detailUserCreatedAt.textContent = formatDateTime(user.created_at);
     detailUserStatus.classList.remove('status-active', 'status-inactive');
     detailUserStatus.classList.add(
         isActive ? 'status-active' : 'status-inactive'
@@ -1005,6 +1005,47 @@ function createCitizenTableCell(text, fieldName = null) {
     return cell;
 }
 
+function createCitizenActionCell(citizenId) {
+    const actionCell = document.createElement('td');
+    const actionContainer = document.createElement('div');
+    const detailButton = document.createElement('button');
+    const editButton = document.createElement('button');
+    const deleteButton = document.createElement('button');
+
+    actionContainer.classList.add('table-actions');
+    detailButton.type = 'button';
+    detailButton.classList.add(
+        'action-button',
+        'detail-action',
+        'detail-citizen-button'
+    );
+    detailButton.dataset.citizenId = String(citizenId);
+    detailButton.textContent = 'Detail';
+
+    editButton.type = 'button';
+    editButton.classList.add(
+        'action-button',
+        'edit-action',
+        'edit-citizen-button'
+    );
+    editButton.dataset.citizenId = String(citizenId);
+    editButton.textContent = 'Edit';
+
+    deleteButton.type = 'button';
+    deleteButton.classList.add(
+        'action-button',
+        'delete-action',
+        'delete-citizen-button'
+    );
+    deleteButton.dataset.citizenId = String(citizenId);
+    deleteButton.textContent = 'Hapus';
+
+    actionContainer.append(detailButton, editButton, deleteButton);
+    actionCell.appendChild(actionContainer);
+
+    return actionCell;
+}
+
 function createCitizenTableRow(citizen) {
     const row = document.createElement('tr');
     const numberCell = createCitizenTableCell('');
@@ -1025,6 +1066,7 @@ function createCitizenTableRow(citizen) {
     row.appendChild(createCitizenTableCell(citizen.hamlet ?? '-', 'hamlet'));
     row.appendChild(createCitizenTableCell(citizen.address, 'address'));
     row.appendChild(createCitizenTableCell(citizen.created_at));
+    row.appendChild(createCitizenActionCell(citizen.id));
 
     return row;
 }
@@ -1039,6 +1081,160 @@ function renumberCitizenRows() {
 
         if (numberCell !== null) {
             numberCell.textContent = String(index + 1);
+        }
+    });
+}
+
+function createCitizensEmptyRow() {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    row.id = 'citizens-empty-row';
+    cell.colSpan = 9;
+    cell.classList.add('empty-table');
+    cell.textContent = 'Belum ada data warga.';
+    row.appendChild(cell);
+
+    return row;
+}
+
+const detailCitizenModal = document.getElementById('detail-citizen-modal');
+const closeDetailCitizenModalButton = document.getElementById(
+    'close-detail-citizen-modal'
+);
+const dismissDetailCitizenModalButton = document.getElementById(
+    'dismiss-detail-citizen-modal'
+);
+const detailCitizenIdentityNumber = document.getElementById(
+    'detail-citizen-identity-number'
+);
+const detailCitizenName = document.getElementById('detail-citizen-name');
+const detailCitizenGender = document.getElementById('detail-citizen-gender');
+const detailCitizenPhone = document.getElementById('detail-citizen-phone');
+const detailCitizenHamlet = document.getElementById('detail-citizen-hamlet');
+const detailCitizenAddress = document.getElementById('detail-citizen-address');
+const detailCitizenCreatedAt = document.getElementById(
+    'detail-citizen-created-at'
+);
+
+async function fetchCitizenDetail(citizenId) {
+    const response = await fetch(
+        `api/citizens/detail.php?id=${encodeURIComponent(citizenId)}`,
+        {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        }
+    );
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error('Respons server tidak berupa JSON yang valid.');
+    }
+
+    if (response.status === 401) {
+        window.location.href = 'login.php';
+        return null;
+    }
+
+    if (!response.ok || result.success !== true) {
+        throw new Error(result.message || 'Detail warga gagal diambil.');
+    }
+
+    if (result.data === null || typeof result.data !== 'object') {
+        throw new Error('Data warga dari server tidak valid.');
+    }
+
+    return result.data;
+}
+
+function fillDetailCitizenModal(citizen) {
+    detailCitizenIdentityNumber.textContent = citizen.identity_number ?? '-';
+    detailCitizenName.textContent = citizen.name;
+    detailCitizenGender.textContent = citizen.gender;
+    detailCitizenPhone.textContent = citizen.phone ?? '-';
+    detailCitizenHamlet.textContent = citizen.hamlet ?? '-';
+    detailCitizenAddress.textContent = citizen.address;
+    detailCitizenCreatedAt.textContent = formatDateTime(citizen.created_at);
+}
+
+function closeDetailCitizenModal() {
+    if (detailCitizenModal.open) {
+        detailCitizenModal.close();
+    }
+}
+
+if (
+    citizensTableBody !== null
+    && detailCitizenModal !== null
+    && closeDetailCitizenModalButton !== null
+    && dismissDetailCitizenModalButton !== null
+    && detailCitizenIdentityNumber !== null
+    && detailCitizenName !== null
+    && detailCitizenGender !== null
+    && detailCitizenPhone !== null
+    && detailCitizenHamlet !== null
+    && detailCitizenAddress !== null
+    && detailCitizenCreatedAt !== null
+) {
+    citizensTableBody.addEventListener('click', async function (event) {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const detailButton = event.target.closest('.detail-citizen-button');
+
+        if (detailButton === null || !citizensTableBody.contains(detailButton)) {
+            return;
+        }
+
+        const citizenId = detailButton.dataset.citizenId;
+
+        if (citizenId === undefined || !/^\d+$/.test(citizenId)) {
+            window.alert('ID warga tidak valid. Muat ulang halaman.');
+            return;
+        }
+
+        const originalButtonText = detailButton.textContent;
+
+        detailButton.disabled = true;
+        detailButton.textContent = 'Memuat...';
+
+        try {
+            const citizen = await fetchCitizenDetail(citizenId);
+
+            if (citizen === null) {
+                return;
+            }
+
+            fillDetailCitizenModal(citizen);
+            detailCitizenModal.showModal();
+        } catch (error) {
+            window.alert(
+                error.message || 'Tidak dapat mengambil detail warga.'
+            );
+        } finally {
+            detailButton.disabled = false;
+            detailButton.textContent = originalButtonText;
+        }
+    });
+
+    closeDetailCitizenModalButton.addEventListener(
+        'click',
+        closeDetailCitizenModal
+    );
+
+    dismissDetailCitizenModalButton.addEventListener(
+        'click',
+        closeDetailCitizenModal
+    );
+
+    detailCitizenModal.addEventListener('click', function (event) {
+        if (event.target === detailCitizenModal) {
+            closeDetailCitizenModal();
         }
     });
 }
@@ -1180,6 +1376,436 @@ if (
             submitButton.disabled = false;
             submitButton.textContent = originalButtonText;
             createCitizenForm.removeAttribute('aria-busy');
+        }
+    });
+}
+
+const editCitizenModal = document.getElementById('edit-citizen-modal');
+const closeEditCitizenModalButton = document.getElementById(
+    'close-edit-citizen-modal'
+);
+const cancelEditCitizenButton = document.getElementById(
+    'cancel-edit-citizen'
+);
+const editCitizenForm = document.getElementById('edit-citizen-form');
+const editCitizenMessage = document.getElementById('edit-citizen-message');
+const editCitizenIdInput = document.getElementById('edit-citizen-id');
+const editCitizenIdentityNumberInput = document.getElementById(
+    'edit-citizen-identity-number'
+);
+const editCitizenNameInput = document.getElementById('edit-citizen-name');
+const editCitizenGenderInput = document.getElementById('edit-citizen-gender');
+const editCitizenPhoneInput = document.getElementById('edit-citizen-phone');
+const editCitizenHamletInput = document.getElementById('edit-citizen-hamlet');
+const editCitizenAddressInput = document.getElementById('edit-citizen-address');
+
+function clearEditCitizenFormState() {
+    const errorElements = editCitizenForm.querySelectorAll('.form-error');
+
+    errorElements.forEach(function (errorElement) {
+        errorElement.textContent = '';
+    });
+
+    editCitizenMessage.textContent = '';
+    editCitizenMessage.classList.remove('is-error', 'is-success');
+    editCitizenMessage.hidden = true;
+}
+
+function showEditCitizenMessage(message, type) {
+    editCitizenMessage.textContent = message;
+    editCitizenMessage.classList.remove('is-error', 'is-success');
+    editCitizenMessage.classList.add(
+        type === 'success' ? 'is-success' : 'is-error'
+    );
+    editCitizenMessage.hidden = false;
+}
+
+function showEditCitizenErrors(errors) {
+    const errorElements = editCitizenForm.querySelectorAll('.form-error');
+
+    errorElements.forEach(function (errorElement) {
+        const fieldName = errorElement.dataset.errorFor;
+
+        if (
+            fieldName !== undefined
+            && Object.prototype.hasOwnProperty.call(errors, fieldName)
+        ) {
+            errorElement.textContent = errors[fieldName];
+        }
+    });
+}
+
+function fillEditCitizenForm(citizen) {
+    editCitizenIdInput.value = String(citizen.id);
+    editCitizenIdentityNumberInput.value = citizen.identity_number ?? '';
+    editCitizenNameInput.value = citizen.name;
+    editCitizenGenderInput.value = citizen.gender;
+    editCitizenPhoneInput.value = citizen.phone ?? '';
+    editCitizenHamletInput.value = citizen.hamlet ?? '';
+    editCitizenAddressInput.value = citizen.address;
+}
+
+function updateCitizenTableRow(citizen) {
+    const row = citizensTableBody.querySelector(
+        `tr[data-citizen-id="${String(citizen.id)}"]`
+    );
+
+    if (row === null) {
+        return;
+    }
+
+    const fields = {
+        identity_number: citizen.identity_number ?? '-',
+        name: citizen.name,
+        gender: citizen.gender,
+        phone: citizen.phone ?? '-',
+        hamlet: citizen.hamlet ?? '-',
+        address: citizen.address,
+    };
+
+    Object.entries(fields).forEach(function ([fieldName, value]) {
+        const cell = row.querySelector(
+            `[data-citizen-field="${fieldName}"]`
+        );
+
+        if (cell !== null) {
+            cell.textContent = value;
+        }
+    });
+}
+
+function closeEditCitizenModal() {
+    if (editCitizenModal.open) {
+        editCitizenModal.close();
+    }
+}
+
+if (
+    citizensTableBody !== null
+    && editCitizenModal !== null
+    && closeEditCitizenModalButton !== null
+    && cancelEditCitizenButton !== null
+    && editCitizenForm !== null
+    && editCitizenMessage !== null
+    && editCitizenIdInput !== null
+    && editCitizenIdentityNumberInput !== null
+    && editCitizenNameInput !== null
+    && editCitizenGenderInput !== null
+    && editCitizenPhoneInput !== null
+    && editCitizenHamletInput !== null
+    && editCitizenAddressInput !== null
+) {
+    citizensTableBody.addEventListener('click', async function (event) {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const editButton = event.target.closest('.edit-citizen-button');
+
+        if (editButton === null || !citizensTableBody.contains(editButton)) {
+            return;
+        }
+
+        const citizenId = editButton.dataset.citizenId;
+
+        if (citizenId === undefined || !/^\d+$/.test(citizenId)) {
+            window.alert('ID warga tidak valid. Muat ulang halaman.');
+            return;
+        }
+
+        const originalButtonText = editButton.textContent;
+
+        editButton.disabled = true;
+        editButton.textContent = 'Memuat...';
+
+        try {
+            const citizen = await fetchCitizenDetail(citizenId);
+
+            if (citizen === null) {
+                return;
+            }
+
+            clearEditCitizenFormState();
+            fillEditCitizenForm(citizen);
+            editCitizenModal.showModal();
+            editCitizenNameInput.focus();
+        } catch (error) {
+            window.alert(
+                error.message || 'Tidak dapat mengambil detail warga.'
+            );
+        } finally {
+            editButton.disabled = false;
+            editButton.textContent = originalButtonText;
+        }
+    });
+
+    closeEditCitizenModalButton.addEventListener('click', function () {
+        closeEditCitizenModal();
+    });
+
+    cancelEditCitizenButton.addEventListener('click', function () {
+        closeEditCitizenModal();
+    });
+
+    editCitizenModal.addEventListener('click', function (event) {
+        if (event.target === editCitizenModal) {
+            closeEditCitizenModal();
+        }
+    });
+
+    editCitizenModal.addEventListener('close', function () {
+        editCitizenForm.reset();
+        clearEditCitizenFormState();
+    });
+
+    editCitizenForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (!editCitizenForm.reportValidity()) {
+            return;
+        }
+
+        clearEditCitizenFormState();
+
+        const submitButton = editCitizenForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton === null) {
+            return;
+        }
+
+        const originalButtonText = submitButton.textContent;
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Menyimpan...';
+        editCitizenForm.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch(editCitizenForm.action, {
+                method: 'POST',
+                body: new FormData(editCitizenForm),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Respons server tidak berupa JSON yang valid.');
+            }
+
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                if (
+                    result.errors !== null
+                    && typeof result.errors === 'object'
+                ) {
+                    showEditCitizenErrors(result.errors);
+                }
+
+                showEditCitizenMessage(
+                    result.message || 'Warga gagal diperbarui.',
+                    'error'
+                );
+                return;
+            }
+
+            if (result.data === null || typeof result.data !== 'object') {
+                throw new Error('Data warga dari server tidak valid.');
+            }
+
+            updateCitizenTableRow(result.data);
+            showEditCitizenMessage(
+                result.message || 'Warga berhasil diperbarui.',
+                'success'
+            );
+
+            setTimeout(function () {
+                if (editCitizenModal.open) {
+                    closeEditCitizenModal();
+                }
+            }, 800);
+        } catch (error) {
+            showEditCitizenMessage(
+                error.message || 'Tidak dapat terhubung ke server.',
+                'error'
+            );
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+            editCitizenForm.removeAttribute('aria-busy');
+        }
+    });
+}
+
+const deleteCitizenModal = document.getElementById('delete-citizen-modal');
+const deleteCitizenName = document.getElementById('delete-citizen-name');
+const deleteCitizenSuccessModal = document.getElementById(
+    'delete-citizen-success-modal'
+);
+const deleteCitizenSuccessMessage = document.getElementById(
+    'delete-citizen-success-message'
+);
+
+function requestDeleteCitizenConfirmation(citizenName) {
+    if (deleteCitizenModal === null || deleteCitizenName === null) {
+        return Promise.resolve(false);
+    }
+
+    deleteCitizenName.textContent = citizenName;
+    deleteCitizenModal.returnValue = 'cancel';
+    deleteCitizenModal.showModal();
+
+    return new Promise(function (resolve) {
+        deleteCitizenModal.addEventListener(
+            'close',
+            function () {
+                resolve(deleteCitizenModal.returnValue === 'confirm');
+            },
+            { once: true }
+        );
+    });
+}
+
+function showDeleteCitizenSuccessMessage(message) {
+    if (
+        deleteCitizenSuccessModal === null
+        || deleteCitizenSuccessMessage === null
+    ) {
+        return;
+    }
+
+    deleteCitizenSuccessMessage.textContent = message;
+
+    if (!deleteCitizenSuccessModal.open) {
+        deleteCitizenSuccessModal.showModal();
+    }
+}
+
+if (deleteCitizenModal !== null) {
+    deleteCitizenModal.addEventListener('click', function (event) {
+        if (event.target === deleteCitizenModal) {
+            deleteCitizenModal.close('cancel');
+        }
+    });
+}
+
+if (deleteCitizenSuccessModal !== null) {
+    deleteCitizenSuccessModal.addEventListener('click', function (event) {
+        if (event.target === deleteCitizenSuccessModal) {
+            deleteCitizenSuccessModal.close();
+        }
+    });
+}
+
+if (citizensTableBody !== null) {
+    citizensTableBody.addEventListener('click', async function (event) {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const deleteButton = event.target.closest('.delete-citizen-button');
+
+        if (
+            deleteButton === null
+            || !citizensTableBody.contains(deleteButton)
+            || deleteButton.disabled
+        ) {
+            return;
+        }
+
+        const citizenId = deleteButton.dataset.citizenId;
+
+        if (citizenId === undefined || !/^\d+$/.test(citizenId)) {
+            window.alert('ID warga tidak valid. Muat ulang halaman.');
+            return;
+        }
+
+        const citizenRow = deleteButton.closest('tr[data-citizen-id]');
+        const nameCell = citizenRow?.querySelector(
+            '[data-citizen-field="name"]'
+        );
+        const citizenName = nameCell?.textContent?.trim() || 'warga ini';
+        const isConfirmed = await requestDeleteCitizenConfirmation(
+            citizenName
+        );
+
+        if (!isConfirmed) {
+            return;
+        }
+
+        const csrfToken = citizensTableBody.dataset.csrfToken;
+
+        if (csrfToken === undefined || csrfToken === '') {
+            window.alert('Token keamanan tidak tersedia. Muat ulang halaman.');
+            return;
+        }
+
+        const originalButtonText = deleteButton.textContent;
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = 'Menghapus...';
+
+        try {
+            const formData = new FormData();
+
+            formData.append('csrf_token', csrfToken);
+            formData.append('id', citizenId);
+
+            const response = await fetch('api/citizens/delete.php', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('Respons server tidak berupa JSON yang valid.');
+            }
+
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+                return;
+            }
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(result.message || 'Warga gagal dihapus.');
+            }
+
+            citizenRow?.remove();
+            renumberCitizenRows();
+
+            if (
+                citizensTableBody.querySelector('tr[data-citizen-id]') === null
+            ) {
+                citizensTableBody.appendChild(createCitizensEmptyRow());
+            }
+
+            showDeleteCitizenSuccessMessage(
+                result.message || 'Warga berhasil dihapus.'
+            );
+        } catch (error) {
+            window.alert(
+                error.message || 'Tidak dapat terhubung ke server.'
+            );
+        } finally {
+            if (deleteButton.isConnected) {
+                deleteButton.disabled = false;
+                deleteButton.textContent = originalButtonText;
+            }
         }
     });
 }
