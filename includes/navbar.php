@@ -17,7 +17,7 @@ $currentUserName = $_SESSION['user_name'] ?? 'Petugas';
             aria-expanded="false"
             aria-label="Buka menu navigasi"
         >
-            <span aria-hidden="true">☰</span>
+            <span aria-hidden="true">&#9776;</span>
         </button>
 
         <div>
