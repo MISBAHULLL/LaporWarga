@@ -645,3 +645,209 @@ body {
         padding: 13px 14px;
     }
 }
+
+/* =========================
+   Buttons and Form Modal
+========================= */
+
+.primary-button,
+.secondary-button {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.primary-button {
+    color: #ffffff;
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+.primary-button:hover {
+    background: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+    box-shadow: 0 8px 18px rgb(15 118 110 / 18%);
+}
+
+.secondary-button {
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+}
+
+.secondary-button:hover {
+    color: var(--color-primary-dark);
+    background: #f8faf9;
+    border-color: var(--color-primary);
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+.modal-close-button:focus-visible {
+    outline: 3px solid rgb(15 118 110 / 22%);
+    outline-offset: 3px;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.form-modal {
+    width: min(calc(100% - 32px), 560px);
+    max-height: calc(100vh - 40px);
+    margin: auto;
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 24px 70px rgb(15 23 42 / 24%);
+    overflow-y: auto;
+}
+
+.form-modal::backdrop {
+    background: rgb(15 23 42 / 55%);
+    backdrop-filter: blur(2px);
+}
+
+.modal-header {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.modal-header h2 {
+    margin: 0 0 6px;
+    color: var(--color-primary-dark);
+    font-size: 1.35rem;
+}
+
+.modal-header p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.modal-close-button {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    flex-shrink: 0;
+    padding: 0;
+    color: var(--color-muted);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modal-close-button:hover {
+    color: #b91c1c;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px;
+}
+
+.form-group select {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    outline: none;
+    font: inherit;
+}
+
+.form-group select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgb(15 118 110 / 12%);
+}
+
+.form-error {
+    min-height: 18px;
+    color: #b91c1c;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.form-error:empty {
+    display: none;
+}
+
+.form-message {
+    padding: 12px 14px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.form-message.is-error {
+    color: #991b1b;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.form-message.is-success {
+    color: #166534;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 6px;
+}
+
+@media (max-width: 540px) {
+    .form-modal {
+        width: calc(100% - 20px);
+        max-height: calc(100vh - 20px);
+        border-radius: 12px;
+    }
+
+    .modal-header,
+    .modal-form {
+        padding: 20px;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/auth/auth-check.php';
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/config/csrf.php';
 
 $statement = $pdo->prepare(
     'SELECT id, name, email, phone, status, created_at
@@ -14,6 +15,7 @@ $statement = $pdo->prepare(
 $statement->execute();
 
 $users = $statement->fetchAll(PDO::FETCH_ASSOC);
+$csrfToken = getCsrfToken();
 
 $pageTitle = 'Data Pengguna';
 $activePage = 'users';
@@ -34,6 +36,14 @@ require_once __DIR__ . '/includes/sidebar.php';
                         Kelola akun petugas yang dapat mengakses WargaLapor.
                     </p>
                 </div>
+
+                <button            
+                    type="button"
+                    class="primary-button"
+                    id="open-create-user-modal"
+                >
+                    Tambah Pengguna
+                </button>
             </div>
 
             <div class="table-card">
@@ -114,6 +124,152 @@ require_once __DIR__ . '/includes/sidebar.php';
                     </table>
                 </div>
             </div>
+            <dialog class="form-modal" id="create-user-modal">
+    <div class="modal-header">
+        <div>
+            <h2>Tambah Pengguna</h2>
+            <p>Buat akun baru untuk petugas WargaLapor.</p>
+        </div>
+
+        <button
+            type="button"
+            class="modal-close-button"
+            id="close-create-user-modal"
+            aria-label="Tutup modal"
+        >
+            &times;
+        </button>
+    </div>
+
+    <form
+        action="api/users/create.php"
+        method="POST"
+        class="modal-form"
+        id="create-user-form"
+    >
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars(
+                $csrfToken,
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>"
+        >
+
+        <div class="form-message" id="create-user-message" hidden></div>
+
+        <div class="form-group">
+            <label for="create-user-name">Nama</label>
+
+            <input
+                type="text"
+                id="create-user-name"
+                name="name"
+                minlength="3"
+                maxlength="100"
+                autocomplete="name"
+                required
+            >
+
+            <small class="form-error" data-error-for="name"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="create-user-email">Email</label>
+
+            <input
+                type="email"
+                id="create-user-email"
+                name="email"
+                maxlength="100"
+                autocomplete="email"
+                required
+            >
+
+            <small class="form-error" data-error-for="email"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="create-user-phone">Nomor Telepon</label>
+
+            <input
+                type="tel"
+                id="create-user-phone"
+                name="phone"
+                maxlength="20"
+                autocomplete="tel"
+            >
+
+            <small class="form-error" data-error-for="phone"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="create-user-password">Password</label>
+
+            <input
+                type="password"
+                id="create-user-password"
+                name="password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <small class="form-error" data-error-for="password"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="create-user-password-confirmation">
+                Konfirmasi Password
+            </label>
+
+            <input
+                type="password"
+                id="create-user-password-confirmation"
+                name="password_confirmation"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <small
+                class="form-error"
+                data-error-for="password_confirmation"
+            ></small>
+        </div>
+
+        <div class="form-group">
+            <label for="create-user-status">Status</label>
+
+            <select
+                id="create-user-status"
+                name="status"
+                required
+            >
+                <option value="active">Aktif</option>
+                <option value="inactive">Nonaktif</option>
+            </select>
+
+            <small class="form-error" data-error-for="status"></small>
+        </div>
+
+        <div class="modal-actions">
+            <button
+                type="button"
+                class="secondary-button"
+                id="cancel-create-user"
+            >
+                Batal
+            </button>
+
+            <button type="submit" class="primary-button">
+                Simpan Pengguna
+            </button>
+        </div>
+    </form>
+</dialog>
+
         </section>
     </main>
 
