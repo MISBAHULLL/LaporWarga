@@ -6,6 +6,8 @@ require_once __DIR__ . '/auth/auth-check.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/csrf.php';
 
+// FLOW DATABASE:
+// Mengambil data pengguna terbaru dari MySQL untuk ditampilkan pada tabel.
 $statement = $pdo->prepare(
     'SELECT id, name, email, phone, status, created_at
      FROM users
@@ -14,6 +16,9 @@ $statement = $pdo->prepare(
 
 $statement->execute();
 
+# array hasil database
+// ARRAY PENTING:
+// Semua hasil query disimpan dahulu dalam array sebelum foreach merender tabel.
 $users = $statement->fetchAll(PDO::FETCH_ASSOC);
 $csrfToken = getCsrfToken();
 
@@ -75,7 +80,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         Belum ada data pengguna.
                                     </td>
                                 </tr>
-                            <?php else: ?>
+                            <?php else: ?> 
                                 <?php foreach ($users as $index => $user): ?>
                                     <?php
                                     $isActive = $user['status'] === 'active';

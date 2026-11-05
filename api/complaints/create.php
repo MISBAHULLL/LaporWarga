@@ -68,6 +68,8 @@ $category = getCreateComplaintPostString('category');
 $location = getCreateComplaintPostString('location');
 $description = getCreateComplaintPostString('description');
 $complaintDate = getCreateComplaintPostString('complaint_date');
+// ARRAY VALIDASI:
+// Menampung error warga, teks, tanggal, dan foto untuk respons 422.
 $errors = [];
 
 if (

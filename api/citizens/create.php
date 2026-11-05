@@ -41,6 +41,8 @@ $gender = getCreateCitizenPostString('gender');
 $phone = getCreateCitizenPostString('phone');
 $hamlet = getCreateCitizenPostString('hamlet');
 $address = getCreateCitizenPostString('address');
+// ARRAY VALIDASI:
+// Mengumpulkan error per field sebelum respons JSON dikirim.
 $errors = [];
 
 $identityNumberLength = getCreateCitizenInputLength($identityNumber);

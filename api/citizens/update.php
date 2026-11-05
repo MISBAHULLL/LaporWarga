@@ -89,6 +89,8 @@ $gender = getUpdateCitizenPostString('gender');
 $phone = getUpdateCitizenPostString('phone');
 $hamlet = getUpdateCitizenPostString('hamlet');
 $address = getUpdateCitizenPostString('address');
+// ARRAY VALIDASI:
+// Menyimpan seluruh kesalahan input warga berdasarkan nama field.
 $errors = [];
 
 $identityNumberLength = getUpdateCitizenInputLength($identityNumber);

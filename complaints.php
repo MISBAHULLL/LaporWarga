@@ -6,6 +6,8 @@ require_once __DIR__ . '/auth/auth-check.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/csrf.php';
 
+// FLOW DATABASE:
+// Mengambil pengaduan sekaligus nama warga melalui INNER JOIN.
 $statement = $pdo->prepare(
     'SELECT
         complaints.id,
@@ -27,6 +29,8 @@ $statement = $pdo->prepare(
 
 $statement->execute();
 
+// ARRAY PENTING:
+// Menyimpan daftar pengaduan sebelum dirender menjadi baris tabel.
 $complaints = $statement->fetchAll(PDO::FETCH_ASSOC);
 
 $citizenStatement = $pdo->prepare(
@@ -37,6 +41,8 @@ $citizenStatement = $pdo->prepare(
 
 $citizenStatement->execute();
 
+
+// Menyimpan pilihan warga untuk select citizen_id pada form pengaduan.
 $citizens = $citizenStatement->fetchAll(PDO::FETCH_ASSOC);
 $hasCitizens = $citizens !== [];
 $csrfToken = getCsrfToken();

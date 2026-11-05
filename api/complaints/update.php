@@ -94,6 +94,8 @@ $complaintDate = getUpdateComplaintPostString('complaint_date');
 $status = getUpdateComplaintPostString('status');
 $responseText = getUpdateComplaintPostString('response');
 $removePhoto = getUpdateComplaintPostString('remove_photo') === '1';
+// ARRAY VALIDASI:
+// Menampung error setiap field sebelum database diubah.
 $errors = [];
 
 if (

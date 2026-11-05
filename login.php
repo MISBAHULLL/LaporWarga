@@ -2,17 +2,21 @@
 
 declare(strict_types=1);
 
+# memuat konfigurasi aplikasi
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/config/session.php';
 
+# array global $_SESSION memeriksa user yang sudah login
 if (isset($_SESSION['user_id'])) {
     header('Location: dashboard.php');
     exit;
 }
 
+# memanggil pesan erorr login
 $loginError = $_SESSION['login_error'] ?? null;
 $oldEmail = $_SESSION['old_email'] ?? '';
 
+# menghapus flash data key dari array session    
 unset($_SESSION['login_error'], $_SESSION['old_email']);
 ?>
 <!DOCTYPE html>

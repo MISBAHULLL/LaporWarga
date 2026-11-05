@@ -6,6 +6,8 @@ require_once __DIR__ . '/auth/auth-check.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/csrf.php';
 
+// FLOW DATABASE:
+// Mengambil daftar warga dari MySQL sebelum halaman dirender.
 $statement = $pdo->prepare(
     'SELECT
         id,
@@ -22,6 +24,8 @@ $statement = $pdo->prepare(
 
 $statement->execute();
 
+// ARRAY PENTING:
+// Menyimpan seluruh warga sebelum ditampilkan satu per satu dengan foreach.
 $citizens = $statement->fetchAll(PDO::FETCH_ASSOC);
 $csrfToken = getCsrfToken();
 

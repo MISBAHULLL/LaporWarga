@@ -280,6 +280,8 @@ function getSafeComplaintPhotoPath(photoPath) {
     return safePhotoPattern.test(photoPath) ? photoPath : null;
 }
 
+// FLOW ASYNCHRONOUS DETAIL COMPLAINT:
+// Mengambil detail pengaduan dan warga terkait melalui endpoint JSON.
 async function fetchComplaintDetail(complaintId) {
     const response = await fetch(
         `api/complaints/detail.php?id=${encodeURIComponent(complaintId)}`,
@@ -433,6 +435,8 @@ if (
         clearCreateComplaintFormState();
     });
 
+    // FLOW ASYNCHRONOUS CREATE COMPLAINT:
+    // FormData juga membawa foto jika user mengunggah file.
     createComplaintForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
@@ -562,6 +566,8 @@ if (
     && detailComplaintPhoto !== null
     && detailComplaintCreatedAt !== null
 ) {
+    // FLOW ASYNCHRONOUS DELETE COMPLAINT:
+    // API menghapus data, lalu JavaScript menghapus baris target dari DOM.
     complaintsTableBody.addEventListener('click', async function (event) {
         if (!(event.target instanceof Element)) {
             return;
@@ -1095,6 +1101,8 @@ if (
         }
     });
 
+    // FLOW ASYNCHRONOUS UPDATE COMPLAINT:
+    // FormData membawa field pengaduan dan pilihan foto ke endpoint update.
     editComplaintForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 

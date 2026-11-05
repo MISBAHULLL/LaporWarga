@@ -49,6 +49,8 @@ $passwordConfirmation = getPostString(
 );
 $status = getPostString('status');
 
+// ARRAY VALIDASI:
+// Menyimpan pesan error berdasarkan nama field agar frontend dapat menampilkannya.
 $errors = [];
 
 $nameLength = getInputLength($name);

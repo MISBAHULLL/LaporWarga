@@ -87,6 +87,8 @@ $name = getUpdatePostString('name');
 $email = strtolower(getUpdatePostString('email'));
 $phone = getUpdatePostString('phone');
 $status = getUpdatePostString('status');
+// ARRAY VALIDASI:
+// Key array sama dengan nama input form yang mengalami error.
 $errors = [];
 
 $nameLength = getUpdateInputLength($name);

@@ -6,6 +6,8 @@ require_once __DIR__ . '/../config/app.php';
 
 $activePage = $activePage ?? '';
 
+// ARRAY PENTING:
+// Menyimpan konfigurasi menu sebelum dibuat menjadi link melalui foreach.
 $navigationItems = [
     [
         'key' => 'dashboard',

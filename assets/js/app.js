@@ -18,6 +18,8 @@ function setSidebarOpen(isOpen) {
     );
 }
 
+// FLOW ASYNCHRONOUS UI:
+// Event klik, Escape, dan perubahan viewport mengubah sidebar tanpa reload.
 if (sidebarToggle !== null && sidebarOverlay !== null) {
     sidebarToggle.addEventListener('click', function () {
         const isOpen = document.body.classList.contains('sidebar-open');
@@ -251,6 +253,8 @@ function createUsersEmptyRow() {
     return row;
 }
 
+// FLOW ASYNCHRONOUS CREATE USER:
+// Submit form dicegah agar request dikirim melalui fetch tanpa refresh halaman.
 if (createUserForm !== null && usersTableBody !== null) {
     createUserForm.addEventListener('submit', async function (event) {
         event.preventDefault();
@@ -276,6 +280,8 @@ if (createUserForm !== null && usersTableBody !== null) {
         createUserForm.setAttribute('aria-busy', 'true');
 
         try {
+            // ASYNCHRONOUS:
+            // FormData membawa input ke endpoint PHP melalui request POST.
             const formData = new FormData(createUserForm);
 
             const response = await fetch(createUserForm.action, {
@@ -410,6 +416,8 @@ function closeDetailUserModal() {
     }
 }
 
+// FLOW ASYNCHRONOUS DETAIL USER:
+// Event delegation pada tbody menangani tombol Detail yang ada maupun yang baru.
 if (
     usersTableBody !== null
     && detailUserModal !== null
@@ -445,6 +453,8 @@ if (
         detailButton.textContent = 'Memuat...';
 
         try {
+            // ASYNCHRONOUS:
+            // Mengambil satu user berdasarkan ID tanpa memuat ulang halaman.
             const response = await fetch(
                 `api/users/detail.php?id=${encodeURIComponent(userId)}`,
                 {
@@ -608,6 +618,8 @@ function closeEditUserModal() {
     editUserModal.close();
 }
 
+// FLOW ASYNCHRONOUS UPDATE USER:
+// Detail diambil, form diisi, lalu perubahan dikirim ke API.
 if (
     usersTableBody !== null
     && editUserModal !== null
@@ -700,6 +712,8 @@ if (
         clearEditUserFormState();
     });
 
+    // ASYNCHRONOUS UPDATE:
+    // Submit normal dibatalkan dan baris tabel diperbarui setelah respons JSON.
     editUserForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
@@ -839,6 +853,8 @@ if (deleteSuccessModal !== null) {
     });
 }
 
+// FLOW ASYNCHRONOUS DELETE USER:
+// Konfirmasi dan request delete dilakukan tanpa reload; baris dihapus dari DOM.
 if (usersTableBody !== null) {
     usersTableBody.addEventListener('click', async function (event) {
         if (!(event.target instanceof Element)) {
@@ -1282,6 +1298,8 @@ if (
         clearCreateCitizenFormState();
     });
 
+    // FLOW ASYNCHRONOUS CREATE CITIZEN:
+    // Form warga dikirim ke API lalu baris baru dibuat pada DOM.
     createCitizenForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
@@ -1558,6 +1576,8 @@ if (
         clearEditCitizenFormState();
     });
 
+    // FLOW ASYNCHRONOUS UPDATE CITIZEN:
+    // Perubahan warga dikirim tanpa refresh dan hasilnya mengganti sel tabel.
     editCitizenForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
@@ -1706,6 +1726,8 @@ if (deleteCitizenSuccessModal !== null) {
     });
 }
 
+// FLOW ASYNCHRONOUS DELETE CITIZEN:
+// Setelah delete berhasil, baris warga dihapus dari DOM.
 if (citizensTableBody !== null) {
     citizensTableBody.addEventListener('click', async function (event) {
         if (!(event.target instanceof Element)) {

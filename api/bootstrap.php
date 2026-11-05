@@ -8,6 +8,8 @@ require_once __DIR__ . '/../config/csrf.php';
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store');
 
+// FLOW API:
+// Semua endpoint memakai helper ini agar respons selalu berbentuk JSON konsisten.
 function sendJsonResponse(array $payload, int $statusCode = 200): never
 {
     http_response_code($statusCode);
@@ -20,6 +22,8 @@ function sendJsonResponse(array $payload, int $statusCode = 200): never
     exit;
 }
 
+// FLOW SESSION:
+// API menghentikan request jika user_id tidak ada atau tidak valid.
 function requireAuthenticatedApiUser(): void
 {
     if (
@@ -37,6 +41,8 @@ function requireAuthenticatedApiUser(): void
     }
 }
 
+// FLOW API:
+// Membatasi endpoint agar hanya menerima method yang dirancang.
 function requireRequestMethod(string $expectedMethod): void
 {
     $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';

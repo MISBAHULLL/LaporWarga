@@ -12,6 +12,8 @@ $activePage = 'dashboard';
 $userName = $_SESSION['user_name'];
 $userEmail = $_SESSION['user_email'];
 
+// FLOW DATABASE:
+// Menyiapkan query agregasi untuk menghitung total data utama dashboard.
 $summaryStatement = $pdo->prepare(
     'SELECT
         (SELECT COUNT(*) FROM users) AS total_users,
@@ -19,6 +21,8 @@ $summaryStatement = $pdo->prepare(
         (SELECT COUNT(*) FROM complaints) AS total_complaints'
 );
 $summaryStatement->execute();
+// ARRAY PENTING:
+// Menyimpan satu baris hasil COUNT sebelum nilainya dipakai oleh HTML dashboard.
 $summary = $summaryStatement->fetch(PDO::FETCH_ASSOC);
 
 if ($summary === false) {
@@ -33,6 +37,8 @@ $summary['total_users'] = (int) $summary['total_users'];
 $summary['total_citizens'] = (int) $summary['total_citizens'];
 $summary['total_complaints'] = (int) $summary['total_complaints'];
 
+// ARRAY PENTING:
+// Konfigurasi status menjadi key pemetaan count, class CSS, dan deskripsi.
 $complaintStatuses = [
     'Diajukan' => [
         'class' => 'complaint-status-submitted',
@@ -56,7 +62,11 @@ $complaintStatuses = [
     ],
 ];
 
+// ARRAY PENTING:
+// Menyediakan semua status sejak awal agar status tanpa data tetap tampil bernilai 0.
 $statusCounts = array_fill_keys(array_keys($complaintStatuses), 0);
+// FLOW DATABASE:
+// GROUP BY mengelompokkan status dan COUNT menghitung jumlah tiap kelompok.
 $statusStatement = $pdo->prepare(
     'SELECT status, COUNT(*) AS total
      FROM complaints
@@ -87,6 +97,8 @@ $latestComplaintStatement = $pdo->prepare(
      LIMIT 5'
 );
 $latestComplaintStatement->execute();
+// ARRAY PENTING:
+// Menyimpan maksimal lima pengaduan terbaru sebelum dirender dengan foreach.
 $latestComplaints = $latestComplaintStatement->fetchAll(PDO::FETCH_ASSOC);
 
 require_once __DIR__ . '/includes/header.php';
